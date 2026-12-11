@@ -31,21 +31,25 @@ export async function POST(req) {
     .map((m) => `${m.role === "user" ? "Question" : "Kelza"}: ${String(m.text).slice(0, 2000)}`)
     .join("\n\n");
 
-  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({
-      model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
-      system_instruction: SYSTEM,
-      input,
-      store: false,
-    }),
-  });
-
-  if (!res.ok) {
-    console.error("Gemini", res.status, await res.text());
-    return reply({ error: res.status === 429 ? "quota" : "ai" }, 502);
+  // Si un modèle est surchargé ou indisponible, on essaie le suivant.
+  const models = [
+    process.env.GEMINI_MODEL || "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+  ];
+  let res;
+  for (const model of models) {
+    res = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ model, system_instruction: SYSTEM, input, store: false }),
+    });
+    if (res.ok) break;
+    console.error("Gemini", model, res.status, await res.text());
+    if (![404, 429, 500, 503].includes(res.status)) break;
   }
+
+  if (!res.ok) return reply({ error: res.status === 429 ? "quota" : "ai" }, 502);
 
   const data = await res.json();
   const text = (data.steps || [])
