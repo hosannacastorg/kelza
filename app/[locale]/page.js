@@ -1,39 +1,39 @@
+import Chat from "./chat";
+
 const text = {
   fr: {
     other: { href: "/en", label: "English" },
+    path: "Le parcours du jour",
     motto: "Avoir soif de Dieu",
-    mission:
-      "Aider chacun à aimer Dieu, à prier, à étudier sa Parole, à avoir soif de Lui et à partager l'Évangile, pour la joie du Père.",
-    today: "Le parcours du jour",
-    verse:
-      "« Comme une biche soupire après des courants d'eau, ainsi mon âme soupire après toi, ô Dieu ! Mon âme a soif de Dieu, du Dieu vivant. »",
-    ref: "Psaume 42.2-3 (Louis Segond 1910)",
-    steps: [
-      ["Lire", "Ouvre ta Bible et lis le Psaume 42 en entier, lentement."],
-      ["Méditer", "Qu'est-ce que ce psaume te montre sur Dieu ? De quoi ton âme a-t-elle soif ?"],
-      ["Prier", "Parle à Dieu avec tes propres mots : adore-le, dis-lui ta soif, remercie-le."],
-      ["Obéir", "Choisis un geste concret à vivre aujourd'hui."],
-      ["Témoigner", "Prie pour une personne, puis bénis-la par une parole ou un geste."],
-    ],
-    end: "Maintenant, pose ton téléphone et reste un moment en silence devant Dieu.",
+    chat: {
+      placeholder: "Pose ta question sur la Bible ou la foi…",
+      send: "Demander",
+      wait: "Kelza réfléchit…",
+      examples: ["Comment apprendre à prier ?", "Explique-moi Jean 3.16", "Comment parler de Jésus à un ami ?"],
+      note: "Kelza peut se tromper : vérifie dans ta Bible. Version de test : n'écris ni noms ni confidences, car Google peut utiliser ces messages pour améliorer ses produits.",
+      errors: {
+        nokey: "La clé de l'IA n'est pas encore configurée sur Vercel.",
+        quota: "La limite gratuite est atteinte. Réessaie plus tard.",
+        ai: "L'IA n'a pas pu répondre. Réessaie dans un instant.",
+      },
+    },
   },
   en: {
     other: { href: "/fr", label: "Français" },
+    path: "Today's path",
     motto: "Thirst for God",
-    mission:
-      "Helping people love God, pray, study His Word, thirst for Him and share the Gospel, for the Father's joy.",
-    today: "Today's path",
-    verse:
-      "“As the hart panteth after the water brooks, so panteth my soul after thee, O God. My soul thirsteth for God, for the living God.”",
-    ref: "Psalm 42:1-2 (King James Version)",
-    steps: [
-      ["Read", "Open your Bible and read the whole of Psalm 42, slowly."],
-      ["Meditate", "What does this psalm show you about God? What is your soul thirsty for?"],
-      ["Pray", "Talk to God in your own words: worship Him, tell Him your thirst, thank Him."],
-      ["Obey", "Choose one concrete thing to live out today."],
-      ["Witness", "Pray for one person, then bless them with a word or a deed."],
-    ],
-    end: "Now put your phone down and be still before God for a while.",
+    chat: {
+      placeholder: "Ask your question about the Bible or faith…",
+      send: "Ask",
+      wait: "Kelza is thinking…",
+      examples: ["How can I learn to pray?", "Explain John 3:16", "How do I tell a friend about Jesus?"],
+      note: "Kelza can be wrong: check your Bible. Test version: do not write names or private matters, as Google may use these messages to improve its products.",
+      errors: {
+        nokey: "The AI key is not set up on Vercel yet.",
+        quota: "The free limit has been reached. Try again later.",
+        ai: "The AI could not answer. Try again in a moment.",
+      },
+    },
   },
 };
 
@@ -43,27 +43,14 @@ export default async function Home({ params }) {
   return (
     <main>
       <nav>
+        <a href={`/${locale}/parcours`}>{t.path}</a>{" · "}
         <a href={t.other.href}>{t.other.label}</a>
       </nav>
       <header>
         <h1>Kelza</h1>
         <p className="motto">{t.motto}</p>
-        <p>{t.mission}</p>
       </header>
-      <blockquote>
-        <p>{t.verse}</p>
-        <cite>{t.ref}</cite>
-      </blockquote>
-      <h2>{t.today}</h2>
-      <ol>
-        {t.steps.map(([name, body]) => (
-          <li key={name}>
-            <h3>{name}</h3>
-            <p>{body}</p>
-          </li>
-        ))}
-      </ol>
-      <p className="end">{t.end}</p>
+      <Chat t={t.chat} />
     </main>
   );
 }
